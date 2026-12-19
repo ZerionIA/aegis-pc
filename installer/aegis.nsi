@@ -1,16 +1,16 @@
 ﻿!include "MUI2.nsh"
 Unicode true
-Name "Aegis Bêta"
+Name "Aegis"
 !ifndef PACKAGE_DIR
  !define PACKAGE_DIR "..\artifacts\release"
 !endif
 !ifndef APP_VERSION
- !define APP_VERSION "0.4.0-beta.1"
+ !define APP_VERSION "1.0.0"
 !endif
 OutFile "..\artifacts\Aegis-${APP_VERSION}-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Aegis"
 RequestExecutionLevel user
-SetCompressor zlib
+SetCompressor /SOLID lzma
 !define MUI_ICON "..\src\Aegis.Desktop\Assets\aegis.ico"
 !define MUI_UNICON "..\src\Aegis.Desktop\Assets\aegis.ico"
 !define MUI_ABORTWARNING
@@ -23,6 +23,7 @@ SetCompressor zlib
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "French"
 
 Function .onInit
@@ -71,10 +72,11 @@ Section "Aegis (application et runtime)" SecAegis
  CreateDirectory "$SMPROGRAMS\Aegis"
  CreateShortcut "$SMPROGRAMS\Aegis\Aegis.lnk" "$INSTDIR\Aegis.exe"
  CreateShortcut "$DESKTOP\Aegis.lnk" "$INSTDIR\Aegis.exe"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "DisplayName" "Aegis (Bêta)"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "DisplayName" "Aegis PC Monitor"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "DisplayVersion" "${APP_VERSION}"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "Publisher" "Aegis contributors"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "Publisher" "Zerionia"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "URLInfoAbout" "https://zerionia.com/apps/aegis"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aegis" "DisplayIcon" "$INSTDIR\Aegis.exe"
  ExecWait '"$INSTDIR\Aegis.exe" --configure-basic-if-new' $0
  StrCmp $0 0 initial_config_done

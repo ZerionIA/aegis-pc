@@ -4,10 +4,14 @@ using Aegis.Infrastructure;
 namespace Aegis.Collector;
 internal sealed class HardwareProvider : IDisposable
 {
-    private readonly Computer computer=new() { IsCpuEnabled=true, IsGpuEnabled=true, IsMotherboardEnabled=false, IsStorageEnabled=false, IsControllerEnabled=false };
+    private readonly Computer computer;
     public string? Warning { get; private set; }
     private readonly bool driverInstalled=HardwareAccess.IsInstalled,driverReadable=HardwareAccess.CanReadDriver;
-    public HardwareProvider() { try { computer.Open(); } catch(Exception e) { Warning="Capteurs matériels partiels : "+e.Message; } }
+    public HardwareProvider(bool extendedSensors=false)
+    {
+        computer=new() { IsCpuEnabled=true, IsGpuEnabled=true, IsMotherboardEnabled=extendedSensors, IsStorageEnabled=extendedSensors, IsControllerEnabled=extendedSensors };
+        try { computer.Open(); } catch(Exception e) { Warning="Capteurs matériels partiels : "+e.Message; }
+    }
     public List<Metric> Read()
     {
         var result=new List<Metric>();

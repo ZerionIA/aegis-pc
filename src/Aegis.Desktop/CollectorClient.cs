@@ -15,7 +15,7 @@ public sealed class CollectorClient : IAsyncDisposable
     private bool elevated;
     public event Action<Snapshot>? Sample;
     public event Action<string>? Fault;
-    public async Task StartAsync(bool fullSensors=false)
+    public async Task StartAsync(bool fullSensors=false,bool extendedSensors=true)
     {
         await StopCurrentAsync();
         string exe=Path.Combine(AppContext.BaseDirectory,"collector","Aegis.Collector.exe");
@@ -27,6 +27,7 @@ public sealed class CollectorClient : IAsyncDisposable
         elevated=HardwareAccess.ShouldElevate(fullSensors,HardwareAccess.IsInstalled,HardwareAccess.CanReadDriver);
         if(elevated){info.UseShellExecute=true;info.Verb="runas";}
         info.ArgumentList.Add("--pipe"); info.ArgumentList.Add(name);
+        if(extendedSensors)info.ArgumentList.Add("--extended-sensors");
         try
         {
             try{process=Process.Start(info)??throw new IOException("Le collecteur n'a pas pu démarrer.");}

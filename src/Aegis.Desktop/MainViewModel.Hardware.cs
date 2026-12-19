@@ -3,8 +3,9 @@ namespace Aegis.Desktop;
 
 public sealed partial class MainViewModel
 {
-    private bool fullSensorAccess=true;
+    private bool fullSensorAccess=true,extendedSensors=true;
     public bool FullSensorAccess{get=>fullSensorAccess;set{fullSensorAccess=value;Changed();}}
+    public bool ExtendedSensors{get=>extendedSensors;set{extendedSensors=value;Changed();}}
     public string CpuHardwareStatus=>CpuTemperature!="—"?"Température CPU reçue du collecteur.":!HardwareAccess.IsInstalled
         ?"Prérequis PawnIO absent : l’installateur officiel est inclus dans Aegis."
         :"PawnIO installé. Les capteurs CPU complets nécessitent une confirmation administrateur Windows.";
@@ -26,8 +27,8 @@ public sealed partial class MainViewModel
     {
         if(recorder.Active)throw new InvalidOperationException("Terminez la session avant de reconfigurer les capteurs.");
         if(!SaveSettings(false))throw new System.IO.IOException("Impossible d’enregistrer le mode de capteurs.");latest=null;SensorGroups.Clear();Cpu=Gpu=Memory=Temperature="—";
-        Changed(nameof(CpuTemperature));Changed(nameof(GpuTemperature));Changed(nameof(CpuHardwareStatus));
-        await collector.StartAsync(FullSensorAccess);
+        Changed(nameof(CpuTemperature));Changed(nameof(GpuTemperature));Changed(nameof(StorageTemperature));Changed(nameof(Vram));Changed(nameof(HudPower));Changed(nameof(CpuHardwareStatus));
+        await collector.StartAsync(FullSensorAccess,ExtendedSensors);
         Status="Collecteur relancé. La lecture complète demande une confirmation Windows ; son refus conserve le mode basique.";
     }
 }

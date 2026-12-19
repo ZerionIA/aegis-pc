@@ -40,4 +40,5 @@ try{
  $setup=Join-Path (Join-Path $root 'artifacts') $setupName
  $hash=(Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
  "$hash  $setupName" | Set-Content (Join-Path $root 'artifacts/SHA256SUMS.txt') -Encoding utf8
+ & (Join-Path $PSScriptRoot 'generate-manifests.ps1') -Version $releaseVersion -Sha256 $hash -OutputDir (Join-Path $root 'artifacts/manifests')
 }finally{Pop-Location}

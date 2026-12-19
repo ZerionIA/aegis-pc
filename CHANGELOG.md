@@ -1,5 +1,24 @@
 # Historique
 
+## 1.0.0 — 20 décembre 2026
+
+- **FPS et 1% low en direct dans le HUD** via streaming stdout de PresentMon 2.6.0 (ETW, sans injection DLL), tout en conservant le CSV complet et l’analyse de fin de session.
+- **HUD entièrement personnalisable et synchronisé au thème** (`Forêt`, `Minuit`, `Clair`) : mode barre horizontale ou bloc vertical compact, choix des métriques affichées (FPS, CPU, GPU, RAM, VRAM, CPU °C, GPU °C, SSD °C, puissance CPU/GPU W).
+- **Capteurs matériels étendus** : températures SSD/NVMe, ventilateurs et carte mère activables dans Réglages → Capteurs CPU.
+- **Catalogue élargi à 50+ jeux PC** (Marvel Rivals, Helldivers 2, Path of Exile 2, Warzone, World of Warcraft, Tarkov, RDR2, etc.) + **sélecteur de fenêtre en 1 clic** pour ajouter n’importe quel jeu personnalisé.
+- **Export de carte de session PNG (1200×630)** prête à partager sur Discord, Reddit ou X, et **rapports HTML enrichis d’une courbe SVG avec marqueurs**.
+- **Installateur NSIS compressé en LZMA solide**, bilingue EN/FR, et génération automatisée des manifestes **Winget** et **Scoop** dans la pipeline de release.
+- Vitrine GitHub bilingue (`README.md` EN + `README.fr.md`), feuille de route signature de code (SignPath / Microsoft Store) et kit de lancement.
+
+## 0.8.0-beta.1 — 27 octobre 2026
+
+- HUD visible au lancement par défaut ; fermeture par la croix vers la zone de notification et sortie explicite « Quitter Aegis ».
+- Client LoL distingué de la partie ; recherche des jeux chaque seconde.
+
+## 0.7.0-beta.2 — 27 octobre 2026
+
+- Statistiques d’usage facultatives avec consentement explicite et bouton de retour utilisateur.
+
 ## 0.6.0-beta.1 — 26 octobre 2026
 
 - PawnIO 2.2.0 officiel signé inclus, vérifié au packaging et à l’exécution par empreinte figée. Sources et licences jointes.

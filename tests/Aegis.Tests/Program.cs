@@ -27,7 +27,7 @@ var frames=FrameAnalysis.Calculate([10,10,20,double.NaN,-1,0]);Check(frames is {
 Check(FrameAnalysis.Calculate([]) is null,"Absent frames remain absent");
 var recorder=new SessionRecorder();recorder.Start("Game","Scene");recorder.Add(Sample(100,10));recorder.Mark("Lag");recorder.Add(Sample(105,20));var stopped=recorder.Stop();Check(stopped.Markers[0].Seconds==0&&stopped.Samples.Count==2,"Marker relative to session");recorder.Add(Sample(106,30));Check(recorder.Count==2,"Stopped recorder does not append");
 recorder.Start("Long","Test");for(int i=0;i<28801;i++)recorder.Add(Sample(i,1));Check(recorder.LimitReached&&!recorder.Active&&recorder.Count==28800,"Session bound prevents unbounded memory");
-var html=Reports.Html(Session(Sample(1,10)));Check(!html.Contains("<script>")&&html.Contains("&lt;script&gt;")&&!html.Contains("<b>conditions</b>"),"Report escapes annotations and titles");
+var html=Reports.Html(Session(Sample(1,10),Sample(2,50)) with { Markers=[new(0.5,"Stutter")] });Check(!html.Contains("<script>")&&html.Contains("&lt;script&gt;")&&!html.Contains("<b>conditions</b>")&&html.Contains("<svg")&&html.Contains("<polyline")&&html.Contains("stroke-dasharray"),"Report escapes annotations and renders SVG timeline with markers");
 var unsafeSession=Session(new Snapshot(1,DateTimeOffset.UtcNow,0,[new("x","=SUM(1)","malicious","%",10,"test",MetricState.Available)]));Check(Reports.Csv(unsafeSession).Contains("'=SUM(1)"),"CSV formula injection neutralized");
 var root=Path.GetFullPath(args.FirstOrDefault()??"work/test-data");Directory.CreateDirectory(root);var store=new SessionStore(root);var original=Session(Sample(1,10),Sample(2,null));await store.SaveAsync(original);var loaded=await store.LoadAsync(original.Id);Check(loaded is not null&&loaded.Name==original.Name&&loaded.Samples.Count==2&&loaded.Samples[1].Metrics[0].Value is null,"SQLite round trip preserves unicode and missing measurements");await store.SaveAsync(original);Check((await store.ListAsync()).Count(s=>s.Id==original.Id)==1,"SQLite save is idempotent");
 string frameFile=Path.Combine(root,"frames-fixture.csv");await File.WriteAllTextAsync(frameFile,"Application,SwapChainAddress,MsBetweenPresents\n\"game,one.exe\",0x1,10\n\"game,one.exe\",0x1,20\nother.exe,0x2,1\nother.exe,0x1,NA\n");var frameCapture=await PresentMonCapture.ImportAsync(frameFile,"game");Check(frameCapture.SwapChain=="0x1"&&frameCapture.Stats is {Frames:2}&&Math.Abs(frameCapture.Stats.AverageFps-1000/15d)<.001,"PresentMon parses quoted CSV and isolates dominant swapchain");
@@ -70,6 +70,26 @@ try
 finally{File.SetAttributes(readOnlyDb,FileAttributes.Normal);}
 using(var c=new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={readOnlyDb};Pooling=False"))
 {c.Open();using var cmd=c.CreateCommand();cmd.CommandText="SELECT count(*) FROM sessions WHERE id='original'";Check(Convert.ToInt64(cmd.ExecuteScalar())==1,"Readonly startup failure preserves original records");}
+var liveMeter=new LiveFrameMeter(windowSeconds:2.0,staleSeconds:2.5);
+liveMeter.Observe("0x1",10,1.0);
+Check(liveMeter.Current(1.0) is null,"Live FPS meter waits for at least two valid frames");
+liveMeter.Observe("0x1",10,1.1);liveMeter.Observe("0x1",20,1.2);liveMeter.Observe("0x2",5,1.2);liveMeter.Observe("0x1",double.NaN,1.2);liveMeter.Observe("0x1",-4,1.2);
+var liveNow=liveMeter.Current(1.3);
+Check(liveNow is {FramesInWindow:3}&&Math.Abs(liveNow.Fps-75)<.001&&Math.Abs(liveNow.OnePercentLowFps-50)<.001,"Live FPS meter isolates dominant swapchain and calculates real FPS and 1% low");
+Check(liveMeter.Current(5.0) is null,"Live FPS meter expires stale readings instead of freezing");
+string streamFile=Path.Combine(root,"streamed-frames.csv");
+string streamPayload="PresentMon warning line\nApplication,SwapChainAddress,MsBetweenPresents\ngame.exe,0xA,8\ngame.exe,0xA,8\ngame.exe,0xA,16\n";
+var streamMeter=new LiveFrameMeter(windowSeconds:60,staleSeconds:60);
+var streamWatch=Stopwatch.StartNew();
+using(var sr=new StreamReader(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(streamPayload))))
+    await PresentMonCapture.PumpStdoutAsync(sr,streamFile,streamMeter,streamWatch);
+var streamedLive=streamMeter.Current(streamWatch.Elapsed.TotalSeconds);
+var streamedImport=await PresentMonCapture.ImportAsync(streamFile,"game");
+Check(streamedLive is {FramesInWindow:3}&&streamedImport.Stats is {Frames:3}&&Math.Abs(streamedLive.Fps-streamedImport.Stats.AverageFps)<.01,"PresentMon stdout pump feeds live HUD meter and writes identical CSV");
+string emptyStreamFile=Path.Combine(root,"empty-stream.csv");
+using(var srEmpty=new StreamReader(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("Access denied\n"))))
+    await PresentMonCapture.PumpStdoutAsync(srEmpty,emptyStreamFile,new LiveFrameMeter(),streamWatch);
+Check(!File.Exists(emptyStreamFile),"PresentMon stdout pump does not create empty CSV when header is absent");
 await UpdateTests.RunAsync(Check,root);
 await DailyTests.RunAsync(Check,root);
 GameTests.Run(Check);

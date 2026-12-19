@@ -44,6 +44,7 @@ public static class SessionAnalysis
 }
 
 public sealed record FrameStats(int Frames, double AverageFps, double P99Milliseconds, double OnePercentLowFps);
+public sealed record LiveFrameSnapshot(double Fps, double OnePercentLowFps, double FrameTimeMs, int FramesInWindow);
 public static class FrameAnalysis
 {
     // 1% low = inverse of the mean duration of the slowest ceil(N*0.01) presented frames.
@@ -53,5 +54,66 @@ public static class FrameAnalysis
         if (v.Length == 0) return null;
         int slow = Math.Max(1, (int)Math.Ceiling(v.Length * .01));
         return new(v.Length, 1000 / v.Average(), v[Math.Clamp((int)Math.Ceiling(v.Length * .99) - 1,0,v.Length-1)], 1000 / v.TakeLast(slow).Average());
+    }
+}
+
+/// <summary>Rolling-window live FPS and 1% low calculator backed by real presented frame timings.</summary>
+public sealed class LiveFrameMeter(double windowSeconds = 2.0, double staleSeconds = 2.5)
+{
+    private readonly Lock gate = new();
+    private readonly Dictionary<string, Queue<(double Time, double Ms)>> chains = new(StringComparer.Ordinal);
+    private readonly double window = windowSeconds > 0 ? windowSeconds : throw new ArgumentOutOfRangeException(nameof(windowSeconds));
+    private readonly double stale = staleSeconds > 0 ? staleSeconds : throw new ArgumentOutOfRangeException(nameof(staleSeconds));
+
+    public void Observe(string swapChain, double frameTimeMs, double nowSeconds)
+    {
+        if (!double.IsFinite(frameTimeMs) || frameTimeMs <= 0 || !double.IsFinite(nowSeconds)) return;
+        string key = string.IsNullOrWhiteSpace(swapChain) ? "unique" : swapChain;
+        lock (gate)
+        {
+            if (!chains.TryGetValue(key, out var queue))
+            {
+                if (chains.Count >= 32) return;
+                queue = new Queue<(double, double)>(128);
+                chains[key] = queue;
+            }
+            queue.Enqueue((nowSeconds, frameTimeMs));
+            Prune(queue, nowSeconds);
+        }
+    }
+
+    public LiveFrameSnapshot? Current(double nowSeconds)
+    {
+        if (!double.IsFinite(nowSeconds)) return null;
+        lock (gate)
+        {
+            List<double>? dominant = null;
+            foreach (var pair in chains.ToArray())
+            {
+                Prune(pair.Value, nowSeconds);
+                if (pair.Value.Count == 0 || nowSeconds - pair.Value.Last().Time > stale)
+                {
+                    if (pair.Value.Count == 0) chains.Remove(pair.Key);
+                    continue;
+                }
+                if (dominant is null || pair.Value.Count > dominant.Count)
+                    dominant = pair.Value.Select(x => x.Ms).ToList();
+            }
+            if (dominant is null || dominant.Count < 2) return null;
+            var stats = FrameAnalysis.Calculate(dominant);
+            return stats is null ? null : new(stats.AverageFps, stats.OnePercentLowFps, dominant.Average(), stats.Frames);
+        }
+    }
+
+    public void Reset()
+    {
+        lock (gate) chains.Clear();
+    }
+
+    private void Prune(Queue<(double Time, double Ms)> queue, double nowSeconds)
+    {
+        double cutoff = nowSeconds - window;
+        while (queue.Count > 1024 || (queue.Count > 0 && queue.Peek().Time < cutoff))
+            queue.Dequeue();
     }
 }

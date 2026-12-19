@@ -35,5 +35,9 @@ internal static class GameTests
         check(invalidGrace,"Invalid game end grace is rejected");
         var blocked=new GameSessionPlanner();
         check(blocked.Observe([game],false) is null&&blocked.Observe([game],false) is null,"Manual recording prevents auto session start");
+        check(GameCatalog.Title("Marvel-Win64-Shipping.exe")=="Marvel Rivals"&&GameCatalog.Title("helldivers2")=="Helldivers 2"&&GameCatalog.Title("RDR2.exe")=="Red Dead Redemption 2","Expanded PC game catalog recognizes popular titles");
+        check(GameCatalog.AppendCustom("","mygame")=="mygame.exe","Custom game picker appends normalized executable");
+        check(GameCatalog.AppendCustom("mygame.exe","MYGAME.EXE")=="mygame.exe","Custom game picker deduplicates case-insensitively");
+        check(GameCatalog.AppendCustom("a.exe","C:\\games\\b.exe")=="a.exe"&&GameCatalog.AppendCustom("a.exe","b;c")=="a.exe","Custom game picker rejects paths and delimiters");
     }
 }

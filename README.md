@@ -1,107 +1,118 @@
+<div align="center">
+
+<img src="marketing/aegis-site-banner.png" alt="Aegis PC Monitor — Free Open-Source Windows Hardware Monitor & Game HUD" width="100%" />
+
 # Aegis PC Monitor
 
-**Votre PC, en clair.** Monitoring Windows gratuit et open source. Sans compte, publicité ni paiement. Statistiques d’usage facultatives, désactivées jusqu’à votre accord.
+**Your PC, made clear.**  
+Free, lightweight, open-source Windows hardware monitoring, customizable in-game HUD, live FPS pacing, and shareable game session reports.  
+**No account. No ads. No bloat. No AI assistant. 100% local.**
 
-**Windows 10/11 x64 · Version courante sur le site · Bêta publique non signée.**
+[![Latest Release](https://img.shields.io/github/v/release/ZerionIA/aegis-pc?include_prereleases&style=flat-square&color=c1f68b)](https://github.com/ZerionIA/aegis-pc/releases)
+[![Total Downloads](https://img.shields.io/github/downloads/ZerionIA/aegis-pc/total?style=flat-square&color=52daee)](https://github.com/ZerionIA/aegis-pc/releases)
+[![CI Build](https://img.shields.io/github/actions/workflow/status/ZerionIA/aegis-pc/ci.yml?style=flat-square&label=build)](https://github.com/ZerionIA/aegis-pc/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square)](#installation)
 
-[**Télécharger l’installateur Windows (.exe)**](https://zerionia.com/apps/aegis/download) · [Guide d’installation et première session](https://zerionia.com/apps/aegis#installation) · [Site officiel](https://zerionia.com/apps/aegis)
+**[Download Windows Installer (.exe)](https://zerionia.com/apps/aegis/download)** · **[Official Website](https://zerionia.com/apps/aegis)** · **[Lire en français (README.fr.md)](README.fr.md)** · **[Report a Bug / Suggest a Feature](https://github.com/ZerionIA/aegis-pc/issues)**
 
-Installateur Windows complet avec runtime et prérequis CPU officiel signé inclus. La bêta Aegis elle-même reste non signée. [Notes de version et SHA-256](https://github.com/ZerionIA/aegis-pc/releases) · [Aide et problèmes](https://github.com/ZerionIA/aegis-pc/issues) · [Confidentialité](PRIVACY.md)
+</div>
 
-## Usage facultatif et retours
+---
 
-Dans Réglages → Statistiques et retours, vous pouvez accepter ou refuser le compteur d’appareils actifs. Aucun signal avant accord ; aucune mesure matérielle, jeu, processus ou session envoyé. Une désactivation arrête les signaux et demande la suppression, avec reprise différée si hors ligne. [Détails](PRIVACY.md).
+## Why Aegis?
 
-Le bouton **Donner mon avis** ouvre trois questions puis vous laisse choisir e-mail ou issue GitHub. Aucun message n’est envoyé automatiquement. [Donner un retour](https://zerionia.com/apps/aegis#feedback).
+Most PC monitoring tools force an ugly tradeoff: either cluttered 2005-era sensor tables with paywalled overlays, or bloated vendor suites requiring cloud accounts and background telemetry.
 
-## Démarrage, arrière-plan et LoL
+**Aegis gives gamers and builders the essentials in a clean, native Windows app (C# / .NET 10 / WPF):**
 
-Depuis 0.8, le HUD apparaît à l’ouverture. Réglages → Affichage en jeu permet de désactiver ce comportement. La croix garde l’app dans la zone de notification ; double-cliquer sur son icône la restaure. **Quitter Aegis** arrête réellement l’app et conserve la session. Réglages → Général permet de retrouver une fermeture complète par la croix.
+| Feature | What Aegis Does |
+| :--- | :--- |
+| **Live In-Game HUD** | Borderless, click-through, non-focus-stealing overlay (`Horizontal bar` or `Compact vertical block`), 6 screen positions, adjustable opacity & scale, theme-matched (`Forest`, `Midnight`, `Light`). |
+| **Real-Time FPS & 1% Low** | Live FPS & 1% low streamed directly from **Intel PresentMon 2.6.0** (ETW — zero DLL injection), plus full end-of-session frame pacing analysis (`Avg FPS`, `1% low`, `p99 ms`). |
+| **Customizable Metrics** | Pick exactly what appears on your HUD: **FPS**, **CPU %**, **GPU %**, **RAM %**, **VRAM**, **CPU °C**, **GPU °C**, **SSD/NVMe °C**, and **CPU/GPU Power (W)**. |
+| **50+ Auto-Detected Games** | Automatically starts & stops sessions for League of Legends *(smartly ignores the LoL client until the match starts)*, CS2, VALORANT, Fortnite, Apex, Elden Ring, Cyberpunk 2077, Marvel Rivals, Helldivers 2, PoE 2, Warzone, and more — plus a **1-click active window picker**. |
+| **Instant Stutter Markers** | Press `Ctrl+Alt+F8` mid-game to flag any lag spike or frame drop directly on your session timeline. |
+| **Shareable PNG Session Cards** | Export a sleek **1200×630 PNG summary card** (FPS, peaks, timeline sparkline & markers) ready to drop into Discord, Reddit, or X — alongside **CSV** (formula-safe) and standalone **HTML reports with SVG charts**. |
+| **Extended Hardware Sensors** | CPU, GPU, RAM, SSD/NVMe temperatures, fans & motherboard sensors via **LibreHardwareMonitor** + bundled officially signed **PawnIO 2.2.0** driver. |
+| **Privacy First** | Zero cloud sync, zero ads, zero account. Optional anonymous active-install counter is **strictly opt-in** (disabled until you explicitly consent). See [PRIVACY.md](PRIVACY.md). |
 
-Le client LoL est affiché comme ouvert et en attente de partie. Il ne démarre pas une session : c’est le processus de jeu qui compte. Le HUD peut déjà rester visible. Une courte attente reste normale pour les deux observations et les premières mesures ; aucun démarrage instantané universel n’est garanti.
+---
 
-## Installation complète, sans téléchargement manuel
+## How Aegis Compares
 
-Le paquet contient .NET, PresentMon et l’installateur officiel signé de **PawnIO 2.2.0**. Pendant l’installation, l’option « Capteurs CPU complets » est proposée et explique la confirmation administrateur. Si PawnIO est déjà compatible, il est réutilisé ; une version plus récente n’est pas remplacée par une ancienne. Aegis peut être lancé depuis la fin de l’assistant.
+| Capability | Aegis (MIT) | HWiNFO Free | MSI Afterburner + RTSS | AIDA64 Extreme | NZXT CAM |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Free & Open Source** | **Yes (MIT)** | Freeware | Freeware | Paid | Freeware |
+| **No Account / No Ads** | **Yes** | Yes | Yes | Paid | Account / Telemetry |
+| **Customizable In-Game HUD** | **Yes (unlimited)** | 5 OSD items (Pro for more) | Yes (RTSS setup) | Paid SensorPanel | Limited |
+| **Zero DLL Injection (ETW)** | **Yes (PresentMon)** | Via RTSS | DLL hook | Via RTSS | DLL hook |
+| **Auto Game Sessions & Stutter Markers** | **Yes** | Manual logging | Manual logging | Manual logging | Basic |
+| **Shareable PNG Session Card + HTML/CSV** | **Yes** | CSV only | CSV only | HTML/Text | No |
 
-La lecture des températures CPU par ce pilote exige également une confirmation Windows au lancement du **collecteur**, sans élever l’interface. Refuser conserve un mode basique avec un diagnostic explicite. Aucun réglage de sécurité n’est désactivé. Les mises à jour silencieuses n’ajoutent pas de pilote en secret : les utilisateurs existants peuvent terminer cette configuration depuis **Réglages → Capteurs CPU**.
+> **Honest boundaries:** Aegis is focused on **clean monitoring, HUD overlay, and session clarity**. It does **not** include overclocking, fan-curve control, stress testing, or remote monitoring. Because the HUD is a passive desktop window (no DLL injection), use **Borderless** or **Windowed** display mode in games — exclusive fullscreen may hide external overlays.
 
-Les sources et licences de PawnIO sont jointes aux notices. Ce pilote peut être partagé par d’autres outils ; désinstaller Aegis ne le retire pas. Les capteurs disponibles dépendent toujours du matériel et des droits ; aucune garantie universelle n’est annoncée.
-
-## Pensé pour jouer
-
-- **HUD discret, visible dès le lancement par défaut** : sans bordure, en barre horizontale, centrée en haut par défaut, CPU/GPU/RAM et températures CPU/GPU disponibles. Clics traversants, sans prise de focus. Position dans les quatre coins ou au centre, taille et opacité réglables.
-- **Sessions automatiques** : détection locale de jeux reconnus, dont le processus de partie LoL, et noms d’exécutables personnalisables. Recherche chaque seconde, deux observations stables et premières mesures avant démarrage ; environ 12 secondes d’absence avant arrêt. Un arrêt manuel bloque la reprise jusqu’au prochain lancement.
-- **Capteurs classés** par CPU, GPU, RAM, réseau, stockage et système, avec recherche et filtre. Valeurs disponibles d’abord, puis tri température/charge/puissance/fréquence. Groupes repliables sans réinitialisation à chaque mesure.
-- **Réglages par onglets** : Jeux, Affichage en jeu, Général, Apparence et langues, Alertes, Mises à jour, Avancé, Capteurs CPU. Packs d’interface français et anglais intégrés, changement immédiat. Les noms de capteurs, de sessions et les détails techniques externes restent natifs.
-
-Pour LoL, utiliser **Sans bordure** ou **Fenêtré**. Le HUD externe peut être masqué en plein écran exclusif ; aucune garantie universelle anti-cheat. Les FPS ne sont pas affichés en direct : les statistiques de présentation sont calculées après capture PresentMon, activable séparément.
-
-## En trois gestes
-
-1. Démarrez une session avant votre jeu ou votre travail.
-2. Marquez un moment avec **Ctrl+Alt+F8**, depuis la fenêtre ou le menu de l'icône près de l'horloge.
-3. Arrêtez la capture et retrouvez le dernier bilan. Les marqueurs donnent le contexte ; les mesures ne prouvent pas à elles seules une cause.
-
-## Au quotidien
-
-Icône près de l'horloge avec commandes de session, panneau compact et ouverture de l'app. La réduction peut masquer la fenêtre dans cette zone ; la croix quitte réellement l'application après sauvegarde. Une seconde ouverture ramène la fenêtre existante.
-
-Le démarrage discret avec Windows est facultatif : cocher l'option puis Enregistrer. Il utilise uniquement la clé Run du compte utilisateur, sans élévation. Il n'est pas activé à l'installation. Le raccourci est libéré à la fermeture ; un conflit de touche est signalé. Il ne s'agit pas d'une injection dans les jeux.
-
-La bibliothèque propose recherche par nom/date, accès au dernier bilan et signalement des sauvegardes intermédiaires interrompues. Les deux sélections de comparaison sont indépendantes. Jusqu'à 200 sessions récentes sont listées.
-
-Le rapport support est créé localement après choix d'un fichier ; il contient version, OS, architecture et compteurs de disponibilité. Il exclut les noms de sessions, chemins, identifiants et valeurs des capteurs. Relisez-le avant de l'envoyer à contact@zerionia.com. Aucun envoi automatique.
-
-## Fonctions
-
-- Mesures réelles à environ 1 Hz : CPU, RAM, GPU et capteurs disponibles, réseau et occupation des volumes. Une mesure absente reste absente.
-- Courbes sur deux minutes ; panneau compact de bureau avec option toujours au premier plan.
-- Alertes à seuils personnels CPU/RAM/température après trois mesures consécutives. Historique récent de 50 événements et marqueurs en session. Ces seuils ne sont pas des limites constructeur.
-- Sessions de 28 800 échantillons maximum (environ huit heures), sauvegarde intermédiaire toutes les 60 secondes après une première sauvegarde vers dix secondes.
-- Comparaison descriptive, CSV protégé contre les formules et rapports HTML autonomes.
-- PresentMon facultatif : cadence des présentations, FPS moyens, 1% low et p99. Ces données ne certifient pas les images affichées ni la cause des saccades.
-- Bilans calculés, sans assistant IA, modèle, microphone ou moteur vocal.
+---
 
 ## Installation
 
-Télécharger l’installateur courant depuis le bouton du site, qui suit les releases GitHub publiées complètes. Le runtime .NET est inclus. Installation par utilisateur sans élévation automatique. Utiliser **Quitter Aegis** dans l’app ou le menu près de l’horloge avant désinstallation. Par défaut, la croix masque seulement la fenêtre : le HUD et les sessions continuent. Les mises à jour déclenchent une sortie complète après confirmation. Les données restent dans %LOCALAPPDATA%/AegisNext après désinstallation.
+### Option 1 — Windows Installer (Recommended)
+1. Download the latest **`Aegis-x.y.z-Setup.exe`** from **[zerionia.com/apps/aegis/download](https://zerionia.com/apps/aegis/download)** or **[GitHub Releases](https://github.com/ZerionIA/aegis-pc/releases)**.
+2. Everything is bundled: `.NET 10` runtime, `PresentMon 2.6.0`, and the officially signed `PawnIO 2.2.0` installer for full CPU sensors.
+3. Verify the checksum against `SHA256SUMS.txt` if desired.
 
-Bêta non signée : Windows peut afficher un avertissement. Vérifier la provenance et SHA256SUMS.txt. Aegis ne demande pas de désactiver une protection Windows. Le panneau de bureau peut être masqué par le plein écran exclusif ; ce n'est pas un overlay injecté.
+> **SmartScreen note:** Until Aegis completes open-source code signing (see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)), Windows SmartScreen may show an *"Unknown publisher"* prompt on new releases. PawnIO itself carries its own official signature. Aegis never asks you to disable Windows security features.
 
-## Mises à jour et identité
+### Option 2 — Package Managers (Coming / Manifests Included)
+Manifests for **Winget** and **Scoop** are generated automatically with every release under `packaging/`:
+```powershell
+winget install ZerionIA.Aegis
+```
 
-Les nouvelles releases du dépôt officiel sont vérifiées au plus une fois par jour quand l'application est ouverte. Le téléchargement se fait automatiquement hors session ; l'installation demande un clic sur « Installer et redémarrer ». Un téléchargement est suspendu au démarrage d'une capture. Ces options sont désactivables dans Réglages.
+---
 
-L'intégrité est vérifiée avec le SHA-256 fourni par GitHub et une source HTTPS fixe. Ce mécanisme n'est pas une signature Authenticode ; la bêta reste non signée. La version 0.2 doit être remplacée une première fois par l’installateur courant pour bénéficier de cette fonction. Les anciennes sessions restent compatibles. Un commit seul ne publie pas de mise à jour : voir [le guide de release](docs/RELEASE.md).
+## Everyday Workflow
 
-Thèmes Forêt, Minuit et Clair. Une page Zerionia donne accès au studio, à [@ZerioniaHQ](https://x.com/ZerioniaHQ), au GitHub et au contact public contact@zerionia.com. Aucun lien ni encart promotionnel ne s'ouvre automatiquement.
+1. **Launch Aegis** — The HUD appears immediately by default (configurable in *Settings → In-game display*).
+2. **Play normally** — Recognized games are detected every second and automatically recorded. Closing the main window (`×`) minimizes Aegis to the system tray so your HUD and session keep running.
+3. **Press `Ctrl+Alt+F8`** whenever you feel a stutter or frame drop to drop a marker on the timeline.
+4. **Review & Share** — Open *Sessions* to inspect findings, compare two sessions side by side, or export a **PNG Session Card**, **HTML Report**, or **CSV**.
 
-L'assistant et ses dépendances ont été retirés. Les modèles téléchargés par une ancienne version dans le dossier de données ne sont pas supprimés automatiquement pour préserver les fichiers de l'utilisateur. Ils ne sont plus lus par Aegis.
+---
 
-## Limites
+## Architecture & Building from Source
 
-Capteurs et ETW dépendent du matériel, des pilotes et des droits. Aucun groupe Windows ni anti-cheat n'est modifié. Capture de jeu réelle sous anti-cheat et configurations multi-GPU restent à tester. Une fixture CSV ne prouve pas une capture de jeu réelle.
+Aegis is structured with clean separation of concerns in C# / .NET 10:
 
-Pas d'overclocking, ventilateurs, stress test, surveillance distante ni synchronisation cloud. Une base saine en lecture seule est préservée et l'erreur remontée. Seules les erreurs de corruption ou de format SQLite déclenchent une quarantaine conservant les fichiers.
+* `src/Aegis.Domain` — Metrics, rolling `LiveFrameMeter`, `FrameAnalysis`, `GameCatalog`, `GameSessionPlanner`, `ThresholdMonitor`, `SessionAnalysis`.
+* `src/Aegis.Application` — `ISessionStore`, bounded `SessionRecorder` (8-hour safety cap).
+* `src/Aegis.Infrastructure` — SQLite persistence (with safe corrupt-DB quarantine), `PresentMonCapture` (live stdout streaming + CSV), formula-safe CSV & SVG HTML reports, SHA-256 verified GitHub `ReleaseUpdateClient`.
+* `src/Aegis.Collector` — Isolated sensor collection process communicating over a `CurrentUserOnly` named pipe (keeps the UI completely unprivileged).
+* `src/Aegis.Desktop` — Native WPF / MVVM UI, passive Win32 click-through `SensorWidget` HUD, `SessionCardExporter` (PNG), built-in `EN`/`FR` packs, 3 themes.
+* `src/Aegis.Updater` — Clean post-exit verified update runner.
+* `tests/Aegis.Tests` — Automated verification suite (100+ checks covering telemetry, PresentMon live streaming, game detection, SQLite recovery, updates, and privacy).
 
-## Construire
+### Build & Test
+Requirements: **Windows x64**, **.NET SDK 10.0.401**, **NSIS 3** (for installer packaging).
 
-Windows x64, SDK .NET 10.0.401, NSIS 3 pour l'installateur.
+```powershell
+# Restore, build (warnings as errors), and run all automated tests
+./scripts/build.ps1
 
-    ./scripts/build.ps1
-    ./scripts/package.ps1 -Dotnet dotnet -Makensis 'C:/Program Files (x86)/NSIS/makensis.exe'
+# Build full self-contained installer + SHA256SUMS.txt + Winget/Scoop manifests
+./scripts/package.ps1 -Dotnet dotnet -Makensis 'C:/Program Files (x86)/NSIS/makensis.exe'
+```
 
-Le packaging utilise un nouveau dossier sous artifacts/, publie Desktop et Collector, copie les notices suivies dans third-party/, télécharge PresentMon 2.6.0 avec empreinte figée et compile NSIS. Il ne réutilise pas le portable historique. Pour répéter : -Output artifacts/release-2. Aucun moteur IA ni modèle n’est utilisé. NuGet utilise les fichiers de verrouillage.
+---
 
-## Architecture
+## Documentation & Community
 
-Domain : mesures/statistiques/seuils. Application : contrats/sessions. Infrastructure : SQLite/exports/PresentMon/mises à jour. Collector : processus séparé et pipe réservé à l'utilisateur. Desktop : WPF/MVVM/panneau/thèmes. Updater : installation après fermeture. Tests : calculs, formats, persistance et régressions.
+* [Version française (README.fr.md)](README.fr.md) · [Getting Started Guide (FR)](docs/PRISE-EN-MAIN.md) · [Detailed Comparison](docs/COMPARATIF.md)
+* [Changelog](CHANGELOG.md) · [Privacy Policy](PRIVACY.md) · [Security](SECURITY.md) · [Code Signing Roadmap](docs/CODE-SIGNING.md)
+* [Contributing](CONTRIBUTING.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
 
-[Prise en main](docs/PRISE-EN-MAIN.md) · [Kit de promotion](marketing/TEXTES.md) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Validation](VALIDATION.md) · [Comparatif](docs/COMPARATIF.md)
+## License
 
-## Licence
+Aegis source code is released under the **[MIT License](LICENSE)**, copyright ZerionIA and contributors. Bundled dependencies keep their respective licenses ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
-Code Aegis sous [MIT](LICENSE), copyright ZerionIA et contributeurs. Les dépendances conservent leurs licences : [notices](THIRD-PARTY-NOTICES.md). Les sources MPL non modifiées sont fournies dans third-party/ et le paquet.
-
-Projet indépendant, sans affiliation à AIDA64, HWiNFO, OCCT, Microsoft, Intel, AMD ou NVIDIA. Aucun code, visuel ou binaire propriétaire des concurrents n'est intégré. Pas de garantie de compatibilité universelle ni de diagnostic professionnel.
+Independent project by **[Zerionia](https://zerionia.com)** ([@ZerioniaHQ](https://x.com/ZerioniaHQ) · `contact@zerionia.com`). Not affiliated with HWiNFO, MSI, AIDA64, NZXT, Microsoft, Intel, AMD, or NVIDIA.
